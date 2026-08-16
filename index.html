@@ -1,0 +1,314 @@
+<!doctype html>
+<!--
+  data-motion starts at "reduce" so the page is still until app.js has read
+  both the saved preference and the operating system setting. Every animation
+  in styles.css is keyed off this attribute, not off the media query directly,
+  so the Motion control in the top bar can override a machine that asks for
+  reduced motion. Locked down servers and remote desktop sessions do exactly
+  that, which otherwise leaves the page looking frozen.
+-->
+<html lang="en" data-motion="reduce" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Orientation Atlas</title>
+<meta name="description" content="An interactive orientation map: a field split into stations, explored one at a time.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23070d1c'/><path d='M50 50C45 40 38 37 31 37C22 37 16 43 16 50C16 57 22 63 31 63C38 63 45 60 50 50C55 40 62 37 69 37C78 37 84 43 84 50C84 57 78 63 69 63C62 63 55 60 50 50Z' fill='none' stroke='%234dd8ff' stroke-width='7' stroke-linejoin='round'/></svg>">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<a class="skip-link" href="#main" data-bind="ui.skipToContent">Skip to main content</a>
+
+<!-- =============================================================
+     Sticky top bar: brand, section nav, progress, reset
+     ============================================================= -->
+<header class="topbar" id="top">
+  <div class="topbar__inner">
+    <a class="brand" href="#top">
+      <span class="brand__mark" aria-hidden="true">
+        <svg viewBox="0 0 100 50" focusable="false">
+          <defs>
+            <linearGradient id="loopGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#56dcff"/>
+              <stop offset="100%" stop-color="#b39cff"/>
+            </linearGradient>
+          </defs>
+          <path class="brand__loop" d="M50 25C44 13 36 10 28 10C17 10 10 17 10 25C10 33 17 40 28 40C36 40 44 37 50 25C56 13 64 10 72 10C83 10 90 17 90 25C90 33 83 40 72 40C64 40 56 37 50 25Z"/>
+          <path class="brand__loop-pulse" d="M50 25C44 13 36 10 28 10C17 10 10 17 10 25C10 33 17 40 28 40C36 40 44 37 50 25C56 13 64 10 72 10C83 10 90 17 90 25C90 33 83 40 72 40C64 40 56 37 50 25Z"/>
+        </svg>
+      </span>
+      <span class="brand__text">
+        <strong data-bind="meta.brand"></strong>
+        <span data-bind="meta.brandSub"></span>
+      </span>
+    </a>
+
+    <nav class="mainnav" aria-label="Page sections">
+      <ul id="nav-list"></ul>
+    </nav>
+
+    <div class="topbar__tools">
+      <div class="progress" id="progress">
+        <span class="progress__label" data-bind="gamification.progress.label"></span>
+        <span class="progress__track">
+          <span class="progress__fill" id="progress-fill"></span>
+        </span>
+        <span class="progress__value" id="progress-value" aria-live="polite">0%</span>
+      </div>
+      <button type="button" class="btn btn--ghost btn--small theme-btn" id="theme-btn" aria-pressed="false">
+        <svg class="theme-btn__icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+          <path class="theme-btn__moon" d="M13.2 10.4A5.6 5.6 0 0 1 6.1 3.1a5.6 5.6 0 1 0 7.1 7.3Z"/>
+          <g class="theme-btn__sun">
+            <circle cx="8" cy="8" r="3.1"/>
+            <path d="M8 1v1.7M8 13.3V15M1 8h1.7M13.3 8H15M3.1 3.1l1.2 1.2M11.7 11.7l1.2 1.2M12.9 3.1l-1.2 1.2M4.3 11.7l-1.2 1.2"/>
+          </g>
+        </svg>
+        <span class="theme-btn__text" id="theme-btn-text"></span>
+      </button>
+      <button type="button" class="btn btn--ghost btn--small motion-btn" id="motion-btn" aria-pressed="false">
+        <svg class="motion-btn__icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+          <circle cx="3.6" cy="8" r="2.1"/>
+          <path class="motion-btn__wave" d="M8 4.4a5 5 0 0 1 0 7.2"/>
+          <path class="motion-btn__wave" d="M11.2 2.2a8.6 8.6 0 0 1 0 11.6"/>
+          <line class="motion-btn__slash" x1="2" y1="14" x2="14" y2="2"/>
+        </svg>
+        <span class="motion-btn__text" id="motion-btn-text"></span>
+      </button>
+      <button type="button" class="btn btn--ghost btn--small" id="reset-btn"></button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ===========================================================
+       Hero and the interactive map
+       =========================================================== -->
+  <section class="section section--hero" id="map" tabindex="-1">
+    <div class="wrap">
+
+      <div class="hero">
+        <p class="hero__kicker" data-bind="hero.kicker"></p>
+        <h1 class="hero__title" data-bind="hero.title"></h1>
+        <p class="hero__lead" data-bind="hero.lead"></p>
+        <p class="hero__body" data-bind="hero.body"></p>
+        <p class="hero__hint">
+          <span class="hero__hint-icon" aria-hidden="true">&#9000;</span>
+          <span data-bind="hero.hint"></span>
+        </p>
+      </div>
+
+      <div class="map__head">
+        <h2 class="section__title section__title--map" data-bind="ui.mapTitle"></h2>
+        <!-- app.js swaps this for the chosen layout's own line. -->
+        <p class="map__lead" id="map-lead" data-bind="ui.mapLead"></p>
+        <p class="map__count" id="explored-count" aria-live="polite"></p>
+        <p class="map__legend" id="map-legend"></p>
+
+        <!-- Two ways of drawing the same stations. Only the chosen one is
+             built, because the trail places its stops by measuring the road
+             and a hidden path measures as nothing. app.js rebuilds on a
+             switch. -->
+        <div class="layout-row">
+          <div class="layout-switch" id="layout-switch" role="group"></div>
+          <p class="layout-switch__hint" id="layout-hint"></p>
+        </div>
+      </div>
+
+      <div class="stage" id="map-stage" data-layout="trail">
+
+        <div class="map" id="layout-ring">
+          <svg class="map__lines" id="map-lines" viewBox="0 0 1200 820"
+               preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
+            <defs>
+              <radialGradient id="hubGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%"   stop-color="#4dd8ff" stop-opacity="0.30"/>
+                <stop offset="100%" stop-color="#4dd8ff" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <g id="map-grid"></g>
+            <circle id="map-hub-glow" cx="600" cy="410" r="260" fill="url(#hubGlow)"/>
+            <g id="map-orbit"></g>
+            <g id="map-connectors"></g>
+          </svg>
+          <ul class="map__nodes" id="map-nodes"></ul>
+        </div>
+
+        <div class="trail" id="layout-trail">
+          <svg class="trail__lines" id="trail-lines" viewBox="0 0 1200 700"
+               preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"></svg>
+          <ul class="trail__stops" id="trail-stops"></ul>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===========================================================
+       Your First Week
+       =========================================================== -->
+  <section class="section" id="first-week" tabindex="-1">
+    <div class="wrap wrap--narrow">
+      <h2 class="section__title" data-bind="firstWeek.title"></h2>
+      <p class="section__lead" data-bind="firstWeek.lead"></p>
+      <p class="checklist__meter" id="steps-count" aria-live="polite"></p>
+      <ol class="checklist" id="checklist"></ol>
+    </div>
+  </section>
+
+  <!-- ===========================================================
+       Glossary and endpoint directory
+       =========================================================== -->
+  <section class="section" id="glossary" tabindex="-1">
+    <div class="wrap">
+      <h2 class="section__title" data-bind="glossary.title"></h2>
+      <p class="section__lead" data-bind="glossary.lead"></p>
+      <!-- Folded away by default. The list is the longest thing on the page
+           and nobody reads it end to end: it is looked up. The heading and
+           the lead stay out here so the section still says what it is. -->
+      <details class="disclose" id="glossary-details">
+        <summary class="disclose__summary">
+          <span class="disclose__label disclose__label--closed" data-bind="ui.glossaryShow"></span>
+          <span class="disclose__label disclose__label--open" data-bind="ui.glossaryHide"></span>
+          <span class="disclose__count" id="glossary-count"></span>
+        </summary>
+        <ul class="glossary" id="glossary-list"></ul>
+      </details>
+    </div>
+  </section>
+
+  <!-- ===========================================================
+       Certification quiz
+       =========================================================== -->
+  <section class="section" id="quiz" tabindex="-1">
+    <div class="wrap wrap--narrow">
+      <h2 class="section__title" data-bind="quiz.title"></h2>
+      <div id="quiz-root"></div>
+    </div>
+  </section>
+
+  <!-- ===========================================================
+       Contact us
+       =========================================================== -->
+  <section class="section section--contact" id="contact" tabindex="-1">
+    <div class="wrap wrap--narrow">
+      <h2 class="section__title" data-bind="contact.title"></h2>
+      <div class="contact" id="contact-root"></div>
+    </div>
+  </section>
+
+  <!-- ===========================================================
+       Owner helper: everything still to fill in (built from the
+       placeholder registry in content.js, never maintained by hand)
+       =========================================================== -->
+  <section class="section section--todo" id="still-to-fill" tabindex="-1">
+    <div class="wrap wrap--narrow">
+      <details class="todo">
+        <summary class="todo__summary">
+          <span data-bind="ui.stillToFillTitle"></span>
+          <span class="todo__count" id="todo-count"></span>
+        </summary>
+        <div class="todo__inner">
+          <p class="section__lead" data-bind="ui.stillToFillLead"></p>
+          <div id="todo-root"></div>
+        </div>
+      </details>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap wrap--narrow">
+    <p data-bind="ui.footerNote"></p>
+  </div>
+</footer>
+
+<!-- =============================================================
+     Station detail panel. Only one is ever open.
+     ============================================================= -->
+<div class="scrim" id="scrim" hidden></div>
+
+<aside class="panel" id="panel" role="dialog" aria-modal="true"
+       aria-labelledby="panel-title" hidden>
+  <header class="panel__head">
+    <div class="panel__headtext">
+      <p class="panel__meta">
+        <span class="panel__order" id="panel-order"></span>
+        <span class="panel__kind" id="panel-kind"></span>
+      </p>
+      <h2 class="panel__title" id="panel-title"></h2>
+      <p class="panel__subtitle" id="panel-subtitle"></p>
+    </div>
+    <div class="panel__actions">
+      <!-- Full screen toggle. Hidden on narrow screens, where the panel
+           already fills the width. -->
+      <button type="button" class="panel__icon panel__expand" id="panel-expand" aria-pressed="false">
+        <svg class="icon icon--expand" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>
+        </svg>
+        <svg class="icon icon--collapse" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>
+        </svg>
+        <span class="visually-hidden" id="panel-expand-label"></span>
+      </button>
+      <button type="button" class="panel__icon panel__close" id="panel-close">
+        <span aria-hidden="true">&#10005;</span>
+        <span class="visually-hidden" data-bind="ui.closePanel">Close</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="panel__body" id="panel-body" tabindex="0"></div>
+
+  <div class="panel__foot">
+    <button type="button" class="btn btn--ghost btn--small" id="panel-prev"></button>
+    <button type="button" class="btn btn--primary" id="panel-explored"></button>
+    <button type="button" class="btn btn--ghost btn--small" id="panel-next"></button>
+  </div>
+</aside>
+
+<!-- =============================================================
+     Persistent: badge tray, Ask DevOps, announcements
+     ============================================================= -->
+<div class="tray" id="tray">
+  <p class="tray__label" data-bind="gamification.badgeTrayLabel"></p>
+  <ul class="tray__list" id="tray-list"></ul>
+</div>
+
+<button type="button" class="fab" id="ask-fab">
+  <span class="fab__icon" aria-hidden="true">?</span>
+  <span class="fab__text" id="ask-fab-text"></span>
+</button>
+
+<!-- =============================================================
+     In page confirm dialog, used instead of window.confirm
+     ============================================================= -->
+<div class="scrim scrim--dialog" id="confirm-scrim" hidden></div>
+
+<div class="dialog" id="confirm" role="alertdialog" aria-modal="true"
+     aria-labelledby="confirm-title" aria-describedby="confirm-text" hidden>
+  <h2 class="dialog__title" id="confirm-title"></h2>
+  <p class="dialog__text" id="confirm-text"></p>
+  <div class="dialog__actions">
+    <button type="button" class="btn" id="confirm-no"></button>
+    <button type="button" class="btn btn--danger" id="confirm-yes"></button>
+  </div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+<p class="visually-hidden" id="live-region" role="status" aria-live="polite"></p>
+
+<noscript>
+  <div class="noscript">
+    <p>This page needs JavaScript to run. Everything on it is a local file, nothing is loaded from the internet.</p>
+  </div>
+</noscript>
+
+<script src="content.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

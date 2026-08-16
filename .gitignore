@@ -1,0 +1,29 @@
+# This project has no build step and no dependencies, so there is nothing
+# generated to ignore. What is left is operating system and editor noise.
+
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# macOS
+.DS_Store
+._*
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*~
+
+# Logs and scratch
+*.log
+scratch/
+tmp/
+
+# npm is only here to give `npm test` a home. There are no dependencies, so
+# a lock file or a node_modules folder means something went wrong.
+node_modules/
+package-lock.json

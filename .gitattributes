@@ -1,0 +1,8 @@
+# One line ending everywhere in the repository. The page is edited on Windows
+# and read on Linux servers, and a mixed file makes every diff useless.
+* text=auto eol=lf
+
+# Screenshots are compared byte for byte or not at all.
+*.png binary
+*.webp binary
+*.jpg binary
