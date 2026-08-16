@@ -6,13 +6,6 @@ nothing fetched from the internet. Write your content in one file and the map,
 the progress bar, the badges, the quiz and the printable certificate all
 rearrange themselves around it.
 
-It was built for a real internal engineering orientation, then stripped of
-everything specific to that organisation. The demo it ships with carries the
-Mannat AI LABS name so a fresh clone shows you a working page rather than an
-empty shell, but the systems, stages and release day in it are invented for the
-example and describe nobody's actual setup. Replace `content.js` and none of it
-survives.
-
 ![The trail layout: six stations along a winding road, with the first one marked as the place to start](assets/screenshot-map.png)
 
 <p align="center">
@@ -20,23 +13,93 @@ survives.
   <img src="assets/screenshot-map-light.png" alt="The same map on the light theme" width="52%">
 </p>
 
-## Why this exists
+## Why we built it
 
-Most onboarding lives in a wiki page that nobody finishes, or a slide deck that
-goes stale in a month. This is an attempt at something people actually get to
-the end of:
+We built this at **Mannat AI Labs** because we had the ordinary version of the
+onboarding problem. Not the version where nobody has written anything down. The
+version where everything has been written down, somewhere, by someone, at some
+point, and none of it is a route through.
 
-- **It is a map, not a document.** Eleven or six or three stations, in the order
-  work meets them. You can see how much is left.
-- **It remembers where you got to.** Progress is saved in the browser, so
-  reading it over three lunchtimes works fine.
-- **It is honest about what is missing.** Anything you have not worked out yet
-  gets a visible "to be filled in" chip rather than a guess, and the page builds
-  its own list of them at the foot. That list is what makes it survive contact
-  with a half finished draft.
-- **It ends with something.** A short quiz, a badge, and a certificate that says
-  in plain words that it is an internal orientation record and not a
-  qualification.
+A new person's first fortnight went about like this. A welcome document that had
+been accurate a year and a half ago. A wiki with dozens of pages, six of which
+mattered, with nothing anywhere saying which six. A handful of links dropped
+into chat by whoever happened to be free that afternoon. And then the real
+onboarding: two weeks of turning to the person next to you and asking the same
+questions that every person before you had asked, and every person after you
+would ask again.
+
+Nobody was doing anything wrong. This is just what happens. The people who know
+how it all fits together are the people least able to see that it needs
+explaining, because to them it is not a system, it is Tuesday. The knowledge was
+not missing. It was unmapped.
+
+Four things kept going wrong, and all four are about the *form* rather than the
+writing:
+
+- **Nobody finishes a document.** There is no sense of how much is left, no
+  sense of having got somewhere, and no reason to come back tomorrow to the part
+  you did not reach. People bail at the third heading and never return.
+- **A document cannot admit what it does not know.** A good half of what a new
+  person needs is stuff the author was unsure of too. In prose that gap is
+  invisible: you either guess, or you quietly leave the sentence out, and the
+  reader cannot tell which one happened. Guesses in onboarding material are
+  worse than blanks, because they get repeated with confidence.
+- **It is written for week one and read for a year.** The people who most need a
+  reference are not the new joiners. They are the people who have been there
+  three years and have never had to touch the release process.
+- **It goes stale silently.** No document tells you which of its paragraphs
+  stopped being true.
+
+## What we built instead
+
+A map. The field gets split into stations, each one a thing you actually have to
+understand, laid out in the order work meets them. You open one, read it, and it
+lights up. The road behind you fills in. Explore all of them and a short quiz
+unlocks, and passing it prints a certificate that says in plain words that it is
+an internal orientation record and not a qualification.
+
+That is the shape, and each part of it is aimed at one of the four failures
+above:
+
+- **It is a map, not a document,** so you can see how much is left, and coming
+  back after three days lands you where you stopped rather than at the top.
+- **It has a place to be honest.** Anything nobody has worked out yet gets a
+  visible "to be filled in" chip instead of a guess, and the page builds its own
+  list of them at the foot. That one decision is what let us publish a half
+  finished page on day one instead of waiting for a complete one that would
+  never have arrived. The gaps became a to do list that other people could pick
+  up.
+- **It is a reference, not a course.** The glossary and the endpoint list are
+  the parts people still open two years in.
+- **It is a text file in version control.** It goes stale like code goes stale,
+  which is to say visibly, in a diff, in front of a reviewer.
+
+## Why we open sourced it
+
+Once it was working, the striking thing was how little of it was ours.
+
+The engine has no idea what field it is describing. It does not know what a
+pipeline is, or a ward round, or a picture desk. It knows there are stations,
+they have an order, some are explored and some are not, and here is how to draw
+a diagram of a path that forks. Everything specific to us was in one file, and
+that file was words.
+
+So we took our words out and published the rest, and the problem it solves is
+not ours either. It is the same in a hospital handing over a ward, a newsroom
+taking on a stringer, a lab inducting a research student, a charity onboarding
+volunteers who give it four hours a month. All of them have the knowledge and
+none of them have a route through it. Very few of them have anyone spare to
+build one.
+
+It is MIT, there is nothing to install, and making it yours is editing a single
+file. If it saves one team the fortnight we spent, it has more than paid for
+itself.
+
+The demo it ships with carries the Mannat AI Labs name so that a fresh clone
+shows you a working page instead of an empty shell. The systems, stages and
+release day inside it are invented for the example: do not read it as a
+description of how we actually work. Replace `content.js` and none of it
+survives.
 
 ## Quick start
 
@@ -151,7 +214,9 @@ down, or the next update quietly reverts it.
 
 ## Adapting it to your field
 
-The station metaphor is not about software. Some shapes that fit:
+The fields above are not a gesture. Here is what the stations would actually be
+in each of them, because "it works for anything" is the least useful thing a
+readme can say:
 
 - **Engineering onboarding.** The one it was born as. A station per tool, plus
   a couple on how the team works.

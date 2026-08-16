@@ -9,7 +9,7 @@
  * or app.js.
  *
  * What is in this particular copy is a demo, so that a fresh clone shows you a
- * working page rather than an empty shell. It carries the Mannat AI LABS name,
+ * working page rather than an empty shell. It carries the Mannat AI Labs name,
  * but the systems, stages and release day in it are invented for the example
  * and are not how anyone actually works. Replace the lot with your own field
  * and the page rearranges itself around what you wrote: the map, the progress
@@ -191,13 +191,13 @@ const CONTENT = {
    * ===================================================================== */
 
   meta: {
-    documentTitle: 'Mannat AI LABS: your orientation map',
-    brand: 'Mannat AI LABS',
+    documentTitle: 'Mannat AI Labs: your orientation map',
+    brand: 'Mannat AI Labs',
     brandSub: 'Orientation'
   },
 
   hero: {
-    kicker: 'New at Mannat AI LABS',
+    kicker: 'New at Mannat AI Labs',
     title: 'The whole place, mapped',
     lead: 'This is how work moves from an idea to something people actually use here. Every system, in one place, in the order you will meet it.',
     body: 'Click a station on the map to open it. Read to the end and it lights up. Explore all six and the certification quiz unlocks. It takes about twenty minutes, whether you joined last week or years ago, and you can come back to it any time. Your progress is saved in this browser.',
@@ -294,7 +294,7 @@ const CONTENT = {
       subtitle: 'The habits underneath everything else',
       summary: 'Not a process document. The handful of habits the rest of this page assumes.',
       resources: [
-        { label: 'The Mannat AI LABS handbook', kind: 'doc', url: 'https://handbook.example.com/how-we-work' }
+        { label: 'The Mannat AI Labs handbook', kind: 'doc', url: 'https://handbook.example.com/how-we-work' }
       ],
       body: [
         { type: 'lead', text: 'Before any of the systems make sense, this is the shape of the place. We work in small pieces, we finish them, and we put them in front of real people early enough that we can still change our minds.' },
@@ -912,7 +912,7 @@ const CONTENT = {
    * ===================================================================== */
 
   certificate: {
-    eyebrow: 'Mannat AI LABS',
+    eyebrow: 'Mannat AI Labs',
     title: 'Certificate of Completion',
     subtitle: 'New Joiner Orientation',
 
@@ -921,7 +921,7 @@ const CONTENT = {
     namePrompt: 'Name on the certificate',
     nameHint: 'Typed here, printed there. It stays in this browser and is not sent anywhere.',
     nameEmpty: 'Your name',
-    statement: 'has completed the Mannat AI LABS orientation, covering all {total} stations of how we work, and has passed the certification quiz with a score of {score} out of {questions}.',
+    statement: 'has completed the Mannat AI Labs orientation, covering all {total} stations of how we work, and has passed the certification quiz with a score of {score} out of {questions}.',
 
     // The honest bit. This is an internal orientation record, not a
     // qualification, and the certificate says so rather than implying
@@ -970,7 +970,7 @@ const CONTENT = {
     passMark: 5,
 
     passTitle: 'Certified Navigator',
-    passText: 'You scored {score} out of {total}. You know how work moves through Mannat AI LABS. Keep this page bookmarked, the glossary is handy for a while.',
+    passText: 'You scored {score} out of {total}. You know how work moves through Mannat AI Labs. Keep this page bookmarked, the glossary is handy for a while.',
     failTitle: 'Close, but not quite',
     failText: 'You scored {score} out of {total}, and you need {passMark}. Have another look at the stations you are shaky on, then try again. Nobody is counting attempts.',
 
