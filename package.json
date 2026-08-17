@@ -4,6 +4,10 @@
   "description": "An interactive orientation page for any field, built as a map of stations. Four static files, no build step, no dependencies.",
   "keywords": ["onboarding", "orientation", "documentation", "static-site", "accessibility", "no-build"],
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/JawedCIA/orientation-atlas.git"
+  },
   "private": true,
   "scripts": {
     "test": "node tests/validate.js && node tests/contrast.js && node tests/browser.js",

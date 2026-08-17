@@ -104,7 +104,7 @@ survives.
 ## Quick start
 
 ```bash
-git clone https://github.com/YOUR-NAME/orientation-atlas.git
+git clone https://github.com/JawedCIA/orientation-atlas.git
 cd orientation-atlas
 ```
 
