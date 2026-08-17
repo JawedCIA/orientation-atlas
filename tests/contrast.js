@@ -136,7 +136,7 @@ function pairsFor(T) {
     ['loop ribbon',                        over([T.cyan[0], T.cyan[1], T.cyan[2], 0.85], T.surface), T.surface, 'ui'],
     ['loop half name',                     over([T.ink3[0], T.ink3[1], T.ink3[2], 0.75], T.surface), T.surface, 'large'],
 
-    /* The two Azure DevOps diagrams. Both sit on a viz card, so the ground is
+    /* The loop and the service grid. Both sit on a viz card, so the ground is
        --surface, except the service cards which sit a step up on --surface-2.
        Text inside an SVG is text: it needs the same 4.5 as anything else. */
     ['service card name',                  T.cyan,     T.surface2,  'normal'],

@@ -1509,7 +1509,7 @@ html[data-theme="dark"] .blk-figure[data-single="false"] .blk-figure__img--dark 
 .envgrid__backbone b { display: block; font-size: 0.85rem; color: var(--cyan); }
 .envgrid__backbone span { display: block; font-size: 0.72rem; color: var(--ink-2); margin-top: 0.1rem; }
 
-/* The Azure DevOps services, as six cards and the loop they add up to.
+/* The services, as a grid of cards and the loop they add up to.
    auto-fit rather than a fixed column count, so the same markup is three
    across in a full screen panel and one across in the side drawer without a
    breakpoint to keep in step. */

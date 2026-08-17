@@ -808,8 +808,8 @@
 
       if (visual.note) { box.appendChild(el('p', 'viz__note', visual.note)); }
 
-    /* The six Azure DevOps services, and the loop they add up to. Kept as
-       real headings and lists rather than a role="img" picture, because
+    /* The services, and the loop they add up to. Kept as real headings and
+       lists rather than a role="img" picture, because
        unlike the environment grid nothing here is spelled out in prose
        first: the diagram is the only place this is written down. */
     } else if (visual.kind === 'serviceGrid') {
