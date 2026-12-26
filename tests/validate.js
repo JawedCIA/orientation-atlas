@@ -42,7 +42,11 @@ for (const [name, src] of [['index.html', html], ['styles.css', css], ['app.js',
 ok('no import/export in app.js', !/^\s*(import|export)\s/m.test(js));
 ok('no fetch or XHR anywhere', !/\bfetch\s*\(|XMLHttpRequest/.test(js + html));
 ok('no external http(s) asset in the markup', !/(src|href)\s*=\s*["']https?:/i.test(html));
-ok('only local scripts', (html.match(/<script[^>]*src=/g) || []).length === 2);
+ok('only local scripts', (html.match(/<script[^>]*src=/g) || []).length === 3);
+/* store.js has to be parsed before app.js or the storage seam is set too
+   late to be of any use, so the order is part of the contract. */
+ok('content, then store, then app',
+  /src="content\.js"[\s\S]*src="store\.js"[\s\S]*src="app\.js"/.test(html));
 
 /* -------------------------------------------------------------- load content */
 
@@ -227,8 +231,10 @@ ok('certificate is lifted out of the flow to print', /data-printing/.test(css) &
 ok('and put back afterwards', /afterprint/.test(js) && /returnCertificateAfterPrint/.test(js));
 ok('print forces ink colours rather than theme colours', /#certificate[\s\S]{0,400}color: #111/.test(css));
 ok('the pass date is stamped once', /passedOn = today\(\)/.test(js));
-ok('the name is sanitised the same way in both places',
-  (js.match(/replace\(\/\[\\u0000-\\u001f\]\/g/g) || []).length === 2);
+ok('control characters are stripped from a name in exactly one place',
+  (js.match(/replace\(\/\[\\u0000-\\u001f\]\/g/g) || []).length === 1);
+ok('and every name goes through it',
+  (js.match(/cleanName\(/g) || []).length === 4);
 
 /* ------------------------------------------------------------------ the palette */
 

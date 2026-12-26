@@ -78,6 +78,41 @@
   var C = CONTENT;
   var UI = C.ui || {};
 
+  /* ---------------------------------------------------------------------
+     Somewhere to keep things, other than this browser.
+
+     index.html loads store.js before this file. In this repository that file
+     is empty on purpose, so nothing below is ever set and the page reads and
+     writes localStorage exactly as it always has. A deployment that wants
+     progress kept centrally serves its own store.js in that slot, which sets
+     window.ORIENTATION_STORE before this script is parsed.
+
+       initial            the state to start from, instead of localStorage
+       save(state)        called after every change, instead of localStorage
+       user.displayName   fills the name on the certificate and locks it
+       onPass(result)     called once, the first time the quiz is passed
+       certificate.id     the reference printed on the certificate
+
+     Every one of them is optional and does nothing when absent, which is
+     what keeps the promise that this page has no back end. The whole
+     arrangement is written up in docs/AUTHORING.md.
+     --------------------------------------------------------------------- */
+  var STORE = window.ORIENTATION_STORE || null;
+
+  function storeBit(name) {
+    return STORE && STORE[name] ? STORE[name] : null;
+  }
+
+  /* The title and the description say what this page is, which makes them
+     content. They stay in index.html so the tab is right before a single
+     script has run, and content.js overrides them when it has something of
+     its own to say. */
+  (function applyDocumentMeta() {
+    if (UI.pageTitle) { document.title = UI.pageTitle; }
+    var meta = document.querySelector('meta[name="description"]');
+    if (meta && UI.pageDescription) { meta.setAttribute('content', UI.pageDescription); }
+  }());
+
   /* The "ask someone" block, and the address behind it. Both were called
      askDevOps and devopsEmail when this started life as a DevOps orientation.
      The general names are the ones to use, and the old ones still answer, so
@@ -115,6 +150,14 @@
 
   var STORAGE_KEY = (C.constants && C.constants.storageKey) || 'orientation-atlas';
   var storageWorks = true;
+
+  /* A name goes straight onto the certificate, so control characters come
+     out of it and the length is capped. Whether to trim is the caller's
+     call: doing it on every keystroke would eat the space somebody has just
+     typed between their first and last name. */
+  function cleanName(value) {
+    return String(value == null ? '' : value).replace(/[\u0000-\u001f]/g, '').slice(0, 70);
+  }
 
   function blankState() {
     return {
@@ -181,12 +224,15 @@
        goes straight onto the certificate. Spaces, hyphens and apostrophes
        stay, because plenty of names need them. */
     if (typeof raw.name === 'string') {
-      clean.name = raw.name.replace(/[\u0000-\u001f]/g, '').trim().slice(0, 70);
+      clean.name = cleanName(raw.name).trim();
     }
     return clean;
   }
 
   function loadState() {
+    /* A host that keeps progress elsewhere hands it over before this runs,
+       so the page never waits and never flashes an empty map. */
+    if (STORE && STORE.initial) { return sanitize(STORE.initial); }
     try {
       var raw = window.localStorage.getItem(STORAGE_KEY);
       return sanitize(raw ? JSON.parse(raw) : null);
@@ -197,6 +243,12 @@
   }
 
   function saveState() {
+    /* If a host is holding the progress it gets it, and the browser copy is
+       left alone. A host that throws on the way out drops through to the
+       browser rather than losing the change. */
+    if (STORE && typeof STORE.save === 'function') {
+      try { STORE.save(state); return; } catch (err) { }
+    }
     if (!storageWorks) { return; }
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -2388,9 +2440,18 @@
     state.quiz.best = Math.max(state.quiz.best, score);
     /* Stamp the day of the first pass, so the certificate keeps saying the
        same thing however many times it is reprinted. */
-    if (passed && !state.quiz.passed) { state.quiz.passedOn = today(); }
+    var firstPass = passed && !state.quiz.passed;
+    if (firstPass) { state.quiz.passedOn = today(); }
     state.quiz.passed = state.quiz.passed || passed;
     saveState();
+
+    /* Told once, and only on the way from not passed to passed, so a host
+       issuing something permanent off the back of it cannot issue twice. */
+    if (firstPass && STORE && typeof STORE.onPass === 'function') {
+      try {
+        STORE.onPass({ score: score, questions: QUESTIONS.length, passedOn: state.quiz.passedOn });
+      } catch (err) { }
+    }
 
     /* Swap the submit button for a retry, and show the outcome above it. */
     var actions = $('.quiz-actions', form);
@@ -2487,10 +2548,16 @@
     return String(Number(parts[3])) + ' ' + (months[Number(parts[2]) - 1] || '') + ' ' + parts[1];
   }
 
-  /* A short code so two certificates can be told apart, derived from what is
-     on the certificate rather than stored. It identifies a printout, it does
-     not prove anything. */
+  /* A short code so two certificates can be told apart. Derived from what is
+     on the certificate rather than stored, so it identifies a printout and
+     proves nothing. A host that issues real certificates hands over its own
+     id instead, and that one does mean something, because there is a record
+     of it somewhere other than this sheet of paper. */
   function referenceCode() {
+    var issued = storeBit('certificate');
+    if (issued && issued.id) { return String(issued.id); }
+
+    var prefix = String(CERT.refPrefix || 'REF').toUpperCase();
     var seed = (state.name || '') + '|' + (state.quiz.passedOn || '') + '|' + state.quiz.best;
     var hash = 5381;
     for (var i = 0; i < seed.length; i++) {
@@ -2498,7 +2565,7 @@
     }
     var code = hash.toString(36).toUpperCase();
     while (code.length < 8) { code = '0' + code; }
-    return 'SGDO-' + code.slice(0, 4) + '-' + code.slice(4, 8);
+    return prefix + '-' + code.slice(0, 4) + '-' + code.slice(4, 8);
   }
 
   /* Two files, one per ground: the colour mark for light backgrounds and
@@ -2532,6 +2599,14 @@
   function buildCertificate() {
     var wrap = el('div', 'cert-wrap');
 
+    /* When a host knows who this is, the name is not somebody's to type. It
+       comes from wherever they signed in, the control is not built at all,
+       and what prints is a name somebody else stands behind. */
+    var known = storeBit('user');
+    if (known && known.displayName) {
+      state.name = cleanName(known.displayName).trim();
+    }
+
     /* The name field sits outside the certificate, because it is a control
        rather than part of what gets printed. */
     var field = el('div', 'cert-name');
@@ -2553,7 +2628,7 @@
     field.appendChild(label);
     field.appendChild(input);
     field.appendChild(hint);
-    wrap.appendChild(field);
+    if (!(known && known.displayName)) { wrap.appendChild(field); }
 
     var sheet = el('div', 'cert');
     sheet.id = 'certificate';
@@ -2632,7 +2707,7 @@
     }
 
     input.addEventListener('input', function () {
-      state.name = input.value.replace(/[\u0000-\u001f]/g, '').slice(0, 70);
+      state.name = cleanName(input.value);
       saveState();
       paintName();
     });

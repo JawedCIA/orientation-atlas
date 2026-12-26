@@ -124,6 +124,7 @@ would rather begin from an outline than edit the demo, copy
 | `content.js` | **Every word on the page.** This is the file you edit. |
 | `app.js` | All the behaviour. Knows no copy. |
 | `styles.css` | Both themes, fully tokenised. |
+| `store.js` | Empty. The slot for your own storage, if you want one. |
 | `examples/content.starter.js` | A three station skeleton to start from. |
 | `docs/AUTHORING.md` | How to write stations, blocks and diagrams. |
 | `tests/` | A static checker, a contrast checker and a browser walk through. |
@@ -145,6 +146,13 @@ would rather begin from an outline than edit the demo, copy
   station has been explored, with a printable certificate on a pass.
 - **A dark theme and a light one**, both meeting WCAG AA on every foreground and
   background pair the page uses. There is a test for that.
+- **Somewhere else to keep progress, if you need it.** Progress lives in the
+  browser by default and that is the whole story for most people. If you need
+  it to follow somebody between machines, or you want a certificate that
+  exists as a record rather than a printout, `store.js` is a slot for your own
+  storage and identity. Five optional hooks, no change to `app.js`, and the
+  page still falls back to the browser when your service is not there. See
+  [docs/AUTHORING.md](docs/AUTHORING.md).
 - **A motion control.** Locked down desktops and remote sessions report
   "reduced motion" as a matter of course, which left the page looking frozen for
   people who never asked for that. The button in the top bar overrides it, and
@@ -161,9 +169,10 @@ Node 18 or newer. There are no dependencies and no `node_modules`.
 node tests/validate.js     # static checks, no browser needed
 node tests/contrast.js     # WCAG AA on both palettes
 node tests/browser.js      # a full walk through in headless Chrome
+node tests/seam.js         # the storage slot, with a stand in host
 ```
 
-Or `npm test` to run all three. The `package.json` exists only to give that
+Or `npm test` to run all four. The `package.json` exists only to give that
 command a home: there is nothing to install.
 
 `validate.js` is the one to run after editing content. It catches what the

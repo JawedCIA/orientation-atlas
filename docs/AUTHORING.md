@@ -379,6 +379,80 @@ could mislead somebody outside your organisation.
 them empty for no logo, which is the right default: use your own mark, and do
 not borrow one.
 
+## Putting your own storage behind it
+
+Out of the box the page remembers what you did in `localStorage`, which is the
+right answer for something that has to run off a file path, off a share, and
+on a machine with no route to the internet. Nobody has an account and there is
+nothing to administer.
+
+If that is not enough, there is one slot for replacing it, and it is
+`store.js`. In this repository that file is empty and the page behaves exactly
+as described everywhere else. Serve your own version of that path and set
+`window.ORIENTATION_STORE` in it, and the engine uses what you provide.
+
+```js
+window.ORIENTATION_STORE = {
+  initial:     { explored: [], steps: [], badges: [],
+                 quiz: { passed: false, best: 0, attempts: 0, passedOn: '' } },
+  save:        function (state) { },
+  user:        { displayName: 'Firstname Lastname' },
+  onPass:      function (result) { },
+  certificate: { id: 'ABCD-1234-5678' }
+};
+```
+
+| Key | What the page does with it | Leave it out and |
+| --- | --- | --- |
+| `initial` | the state it starts from | it reads `localStorage` |
+| `save` | handed the whole state after every change | it writes `localStorage` |
+| `user.displayName` | fills the name on the certificate and removes the text field | the field stays, as now |
+| `onPass` | called once, the first time the quiz is passed | nothing happens |
+| `certificate.id` | printed on the sheet in place of the derived code | the derived code is used |
+
+Four things worth knowing before you build one.
+
+**It has to be synchronous.** The page reads `initial` while `app.js` is being
+parsed, so the map never flashes up empty and the theme never flickers. That
+is why this is a generated script rather than something fetched. Write the
+person's state into the file you serve.
+
+**Serve the static files directly**, not through your application. Then if
+your service stops, `store.js` fails to load, `window.ORIENTATION_STORE` is
+never set, and the page falls back to the browser instead of going down with
+you. Everyone can still read the content.
+
+**Do not throw from `save` for a network failure.** Queue it and retry. A
+synchronous throw drops through to `localStorage` as a backstop, but an
+unhandled rejection later just loses the change.
+
+**Send up whatever is already in `localStorage` on the first visit**, before
+you overwrite it. People will have been using the page. Losing their progress
+on the day you improve it is a poor trade.
+
+`tests/seam.js` exercises all five against a real browser by writing a
+`store.js` of its own, so if you change the engine you will hear about it.
+
+## Three keys you only need if you want them
+
+None of these are required and the page works without all of them.
+
+```js
+ui: {
+  pageTitle:       'Your page, in the browser tab',
+  pageDescription: 'The meta description, one sentence.'
+},
+certificate: {
+  refPrefix: 'REF'      // the first part of the derived reference code
+}
+```
+
+`pageTitle` and `pageDescription` exist so that `index.html` carries no words
+of yours at all. The markup ships with sensible values so the tab is right
+before a single script has run, and these override them when they are set.
+Without them you would be hand editing `index.html` after every update, which
+is exactly the thing this file is supposed to prevent.
+
 ## House rules the tests enforce
 
 - No em dashes or en dashes anywhere.
